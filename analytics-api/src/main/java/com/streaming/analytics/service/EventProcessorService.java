@@ -3,14 +3,14 @@ package com.streaming.analytics.service;
 import com.streaming.analytics.model.ViewEvent;
 import com.streaming.analytics.model.VideoStats;
 import com.streaming.analytics.repository.EventRepository;
-import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import java.util.List;
 
 /**
  * Service de traitement des événements de visualisation
  */
-@ApplicationScoped
+@Singleton
 public class EventProcessorService {
 
     @Inject
@@ -50,9 +50,8 @@ public class EventProcessorService {
     /**
      * Récupère les vidéos les plus vues
      */
-    public List<VideoStats> getTopVideos(int limit) {
-        // TODO: Implémenter la récupération des top vidéos
-        return List.of(); // Placeholder
+    public List<Object> getTopVideos(int limit) {
+        return eventRepository.getTopVideos(limit);
     }
 
     /**
@@ -69,5 +68,12 @@ public class EventProcessorService {
     public List<String> getRecommendations(String userId, int limit) {
         // TODO: Implémenter l'algorithme de recommandation
         return List.of(); // Placeholder
+    }
+
+    /**
+     * Récupère les statistiques globales
+     */
+    public java.util.Map<String, Object> getGlobalStats() {
+        return eventRepository.getGlobalStats();
     }
 }

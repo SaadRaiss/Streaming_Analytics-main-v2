@@ -1,8 +1,8 @@
 package com.streaming.analytics.api;
 
+import com.streaming.analytics.config.ServiceFactory;
 import com.streaming.analytics.model.ViewEvent;
 import com.streaming.analytics.service.EventProcessorService;
-import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -26,9 +26,14 @@ import java.util.List;
 @Consumes(MediaType.APPLICATION_JSON)
 public class AnalyticsResource {
 
-    // Temporairement commenté pour tester JAX-RS
-    // @Inject
-    // private EventProcessorService eventProcessor;
+    private final EventProcessorService eventProcessor;
+
+    /**
+     * Constructeur - Utilise ServiceFactory pour obtenir les dépendances
+     */
+    public AnalyticsResource() {
+        this.eventProcessor = ServiceFactory.getEventProcessorService();
+    }
 
     /**
      * Test endpoint simple
@@ -203,15 +208,20 @@ public class AnalyticsResource {
     @Path("/events")
     public Response ingestEvent(ViewEvent event) {
         try {
-            // TODO: Implémenter l'ingestion
-            // Utiliser eventProcessor.processEvent(event)
+            if (event == null) {
+                return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("{\"error\":\"Event is null\"}")
+                    .build();
+            }
+
+            eventProcessor.processEvent(event);
 
             return Response.status(Response.Status.CREATED)
-                .entity("{\"message\":\"Event ingested successfully\"}")
+                .entity("{\"message\":\"Event ingested successfully\",\"eventId\":\"" + event.getEventId() + "\"}")
                 .build();
 
         } catch (Exception e) {
-            // TODO: Améliorer la gestion d'erreurs
+            e.printStackTrace();
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
                 .entity("{\"error\":\"" + e.getMessage() + "\"}")
                 .build();
@@ -243,18 +253,18 @@ public class AnalyticsResource {
     /**
      * ENDPOINT 3 : Top vidéos les plus vues
      * GET /api/v1/analytics/videos/top?limit=10
-     * 
-     * À COMPLÉTER PAR LES ÉTUDIANTS
      */
     @GET
     @Path("/videos/top")
     public Response getTopVideos(@QueryParam("limit") @DefaultValue("10") int limit) {
-        // TODO: Récupérer les top vidéos
-        // Utiliser eventProcessor.getTopVideos(limit)
-        
-        return Response.status(Response.Status.NOT_IMPLEMENTED)
-            .entity("{\"error\":\"À implémenter\"}")
-            .build();
+        try {
+            List<Object> topVideos = eventProcessor.getTopVideos(limit);
+            return Response.ok(topVideos).build();
+        } catch (Exception e) {
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                .entity("{\"error\":\"" + e.getMessage() + "\"}")
+                .build();
+        }
     }
     
     /**
@@ -273,6 +283,24 @@ public class AnalyticsResource {
             .build();
     }
     
+    /**
+     * ENDPOINT : Statistiques globales
+     * GET /api/v1/analytics/stats
+     */
+    @GET
+    @Path("/stats")
+    public Response getGlobalStats() {
+        try {
+            java.util.Map<String, Object> stats = eventProcessor.getGlobalStats();
+            return Response.ok(stats).build();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                .entity("{\"error\":\"" + e.getMessage() + "\"}")
+                .build();
+        }
+    }
+
     /**
      * ENDPOINT 5 : Recommandations personnalisées
      * GET /api/v1/analytics/users/{userId}/recommendations?limit=5

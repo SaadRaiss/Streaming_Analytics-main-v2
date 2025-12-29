@@ -1,53 +1,110 @@
-# Streaming Analytics Platform
+# 📊 Streaming Analytics Platform
 
-A Jakarta EE-based streaming video analytics platform with real-time data processing and visualization.
+> **Plateforme d'analyse Big Data pour streaming vidéo en temps réel**
 
-## Architecture
+## 📖 Documentation Complète
 
-- **Backend**: Jakarta EE 10 (JAX-RS, CDI) with Jersey implementation
-- **Database**: MongoDB for event storage and analytics
-- **Frontend**: JSP-based dashboard with retro styling
-- **Build**: Maven multi-module project
-- **Deployment**: Docker Compose (Tomcat, MongoDB, Mongo Express)
+**👉 LISEZ LE GUIDE COMPLET : [GUIDE_COMPLET.md](GUIDE_COMPLET.md) 👈**
 
-## Modules
+Le fichier `GUIDE_COMPLET.md` contient **TOUT** ce dont vous avez besoin :
+- ✅ Explication du projet (c'est quoi et à quoi ça sert)
+- ✅ Comment lancer le projet (étape par étape)
+- ✅ Toutes les URLs et liens
+- ✅ Comment modifier le design CSS
+- ✅ Solutions aux problèmes courants
+- ✅ Commandes utiles
 
-- `analytics-api`: REST API for event ingestion and analytics queries
-- `analytics-dashboard`: Web interface for data visualization
-- `data-generator`: Utility for generating test data
+---
 
-## Prerequisites
+## 🚀 Démarrage Ultra-Rapide
 
-- Java 11+
-- Maven 3.6+
-- Docker and Docker Compose
+### Méthode 1 : Scripts Automatiques ⭐ RECOMMANDÉ
 
-## Quick Start
+```powershell
+# 1. Démarrer les services Docker
+docker-compose up -d
 
-1. Clone the repository
-2. Start services: `docker-compose up -d`
-3. Generate data: `mvn clean package -pl data-generator && java -jar data-generator/target/data-generator-1.0-SNAPSHOT.jar`
-4. Import data: `docker exec streaming-mongodb mongoimport --db streaming --collection events --file /data/events_100k.json --jsonArray`
-5. Build and deploy: `mvn clean package && docker-compose restart streaming-tomcat`
-6. Access dashboard: http://localhost:8080/analytics-dashboard/
-7. API health check: http://localhost:8080/analytics-api/api/v1/analytics/health
+# 2. Générer et importer les données (script automatique)
+.\GENERER_DONNEES.ps1
+# OU double-cliquez sur : GENERER_DONNEES.bat
 
-## API Endpoints
+# 3. Compiler et déployer
+mvn clean package
+docker-compose restart tomcat
 
-- `GET /api/v1/analytics/health` - Health check
-- `POST /api/v1/analytics/events` - Ingest single event
-- `POST /api/v1/analytics/events/batch` - Ingest batch events
-- `GET /api/v1/analytics/videos/top?limit=N` - Top viewed videos
-- `GET /api/v1/analytics/videos/{videoId}/stats` - Video statistics
-- `GET /api/v1/analytics/users/{userId}/recommendations?limit=N` - User recommendations
+# 4. Ouvrir dans le navigateur
+# http://localhost:8080/analytics-dashboard/
+```
 
-## Development
+### Méthode 2 : Commandes Manuelles
 
-- Build all modules: `mvn clean package`
-- Run tests: `mvn test`
-- Start development server: `docker-compose up`
+```powershell
+# 1. Démarrer les services Docker
+docker-compose up -d
 
-## Configuration
+# 2. Générer les données
+java -jar data-generator/target/data-generator-1.0-SNAPSHOT.jar
+
+# 3. Copier et importer dans MongoDB
+docker cp events_100k.json streaming-mongodb:/tmp/events_100k.json
+docker exec streaming-mongodb mongoimport --db streaming_analytics --collection events --file /tmp/events_100k.json --jsonArray --username admin --password admin123 --authenticationDatabase admin
+
+# 4. Compiler et déployer
+mvn clean package
+docker-compose restart tomcat
+
+# 5. Ouvrir dans le navigateur
+# http://localhost:8080/analytics-dashboard/
+```
+
+---
+
+## 🔗 URLs Principales
+
+| Page | URL |
+|------|-----|
+| **Page d'Accueil** | http://localhost:8080/analytics-dashboard/ |
+| **Dashboard** | http://localhost:8080/analytics-dashboard/dashboard |
+| **Statistiques** | http://localhost:8080/analytics-dashboard/stats |
+| **API Health** | http://localhost:8080/analytics-api/api/v1/analytics/health |
+
+---
+
+## 📚 Structure du Projet
+
+```
+Streaming_Analytics-main/
+├── GUIDE_COMPLET.md           ← LISEZ CE FICHIER!
+├── docker-compose.yml          ← Configuration Docker
+├── pom.xml                     ← Configuration Maven
+├── analytics-api/              ← API REST (Backend)
+├── analytics-dashboard/        ← Interface Web (Frontend)
+└── data-generator/             ← Générateur de données de test
+```
+
+---
+
+## 💡 Besoin d'Aide?
+
+**Consultez le [GUIDE_COMPLET.md](GUIDE_COMPLET.md)** qui contient :
+- Instructions détaillées pas à pas
+- Explications pour débutants
+- Solutions à tous les problèmes courants
+- Comment modifier le CSS
+- Toutes les commandes utiles
+
+---
+
+## 🛠️ Technologies
+
+- **Java 11** + **Jakarta EE 10**
+- **Maven** + **Docker**
+- **Tomcat** + **MongoDB**
+- **JSP/Servlet** + **JAX-RS**
+
+---
+
+**📖 Documentation complète → [GUIDE_COMPLET.md](GUIDE_COMPLET.md)**
 
 - Database connection: MongoDB at localhost:27017/streaming
 - Web server: Tomcat at localhost:8080

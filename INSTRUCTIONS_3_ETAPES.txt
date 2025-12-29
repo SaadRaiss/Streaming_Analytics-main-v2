@@ -1,0 +1,64 @@
+═══════════════════════════════════════════════════════════════════
+                    SOLUTION EN 3 ÉTAPES
+═══════════════════════════════════════════════════════════════════
+
+PROBLÈME : Les stats affichent 0, 0, 0
+
+═══════════════════════════════════════════════════════════════════
+
+ÉTAPE 1 : Exécuter le script
+═══════════════════════════════════════════════════════════════════
+
+Dans PowerShell, tapez :
+
+   .\FIX_COMPLET.ps1
+
+Ou faites un clic droit sur FIX_COMPLET.ps1 et cliquez sur
+"Exécuter avec PowerShell"
+
+Attendez 2-3 minutes
+
+═══════════════════════════════════════════════════════════════════
+
+ÉTAPE 2 : Ouvrir en navigation privée
+═══════════════════════════════════════════════════════════════════
+
+Appuyez sur : Ctrl + Shift + N  (Chrome/Edge)
+           ou Ctrl + Shift + P  (Firefox)
+
+Puis allez sur :
+   http://localhost:8080/analytics-dashboard/stats
+
+═══════════════════════════════════════════════════════════════════
+
+ÉTAPE 3 : Vérifier
+═══════════════════════════════════════════════════════════════════
+
+Vous devez voir des CHIFFRES, pas 0, 0, 0
+
+Exemples :
+   100,000 VIEWING EVENTS
+   10,000 VIDEOS CATALOG
+   50,000 ACTIVE USERS
+
+═══════════════════════════════════════════════════════════════════
+
+SI ÇA NE MARCHE PAS :
+═══════════════════════════════════════════════════════════════════
+
+1. Testez l'API :
+   http://localhost:8080/analytics-api/api/v1/analytics/videos/top?limit=5
+
+   Si ça retourne des données JSON, c'est le cache du navigateur
+
+2. Vérifiez MongoDB :
+   docker exec streaming-mongodb mongosh --username admin --password admin123 --authenticationDatabase admin --eval "use streaming_analytics; db.events.countDocuments()"
+
+   Doit afficher : 100000
+
+3. Relancez FIX_COMPLET.ps1
+
+═══════════════════════════════════════════════════════════════════
+
+C'EST TOUT !
+

@@ -1,0 +1,132 @@
+╔═══════════════════════════════════════════════════════════════════╗
+║                                                                   ║
+║         STREAMING ANALYTICS - DÉMARRAGE RAPIDE                    ║
+║                                                                   ║
+╚═══════════════════════════════════════════════════════════════════╝
+
+📚 DOCUMENTATION COMPLÈTE : Lisez GUIDE_COMPLET.md
+
+═══════════════════════════════════════════════════════════════════
+  LANCER LE PROJET (MÉTHODE SIMPLE)
+═══════════════════════════════════════════════════════════════════
+
+OPTION A : Script automatique ⭐ RECOMMANDÉ
+  1. Double-cliquez sur : GENERER_DONNEES.bat
+  2. Tapez "O" pour importer les données
+  3. Exécutez : mvn clean package
+  4. Exécutez : docker-compose restart tomcat
+  5. Ouvrez : http://localhost:8080/analytics-dashboard/
+
+OPTION B : PowerShell
+  > docker-compose up -d
+  > .\GENERER_DONNEES.ps1
+  > mvn clean package
+  > docker-compose restart tomcat
+
+═══════════════════════════════════════════════════════════════════
+  LANCER LE PROJET (MÉTHODE MANUELLE)
+═══════════════════════════════════════════════════════════════════
+
+1. Démarrer Docker :
+   > docker-compose up -d
+
+2. Générer les données :
+   > java -jar data-generator/target/data-generator-1.0-SNAPSHOT.jar
+
+3. Copier dans MongoDB :
+   > docker cp events_100k.json streaming-mongodb:/tmp/events_100k.json
+   > docker cp videos_catalog.json streaming-mongodb:/tmp/videos_catalog.json
+
+4. Importer dans MongoDB :
+   > docker exec streaming-mongodb mongoimport --db streaming_analytics --collection events --file /tmp/events_100k.json --jsonArray --username admin --password admin123 --authenticationDatabase admin
+   > docker exec streaming-mongodb mongoimport --db streaming_analytics --collection videos --file /tmp/videos_catalog.json --jsonArray --username admin --password admin123 --authenticationDatabase admin
+
+5. Compiler et déployer :
+   > mvn clean package
+   > docker-compose restart tomcat
+
+6. Ouvrir le navigateur :
+   → http://localhost:8080/analytics-dashboard/
+
+═══════════════════════════════════════════════════════════════════
+  URLS DU PROJET
+═══════════════════════════════════════════════════════════════════
+
+Page d'Accueil   : http://localhost:8080/analytics-dashboard/
+Dashboard        : http://localhost:8080/analytics-dashboard/dashboard
+Statistiques     : http://localhost:8080/analytics-dashboard/stats
+API Health Check : http://localhost:8080/analytics-api/api/v1/analytics/health
+Mongo Express    : http://localhost:8081/
+
+═══════════════════════════════════════════════════════════════════
+  COMMANDES UTILES
+═══════════════════════════════════════════════════════════════════
+
+Recompiler le projet :
+  > mvn clean package
+
+Redémarrer Tomcat :
+  > docker-compose restart tomcat
+
+Voir les logs :
+  > docker logs -f streaming-tomcat
+
+Arrêter tout :
+  > docker-compose down
+
+Tout relancer :
+  > docker-compose up -d
+
+═══════════════════════════════════════════════════════════════════
+  PROBLÈMES COURANTS
+═══════════════════════════════════════════════════════════════════
+
+❌ Page 404 ?
+   → mvn clean package && docker-compose restart tomcat
+
+❌ CSS ne change pas ?
+   → Videz le cache (Ctrl + F5) ou mode navigation privée
+
+❌ Erreur MongoDB ?
+   → docker-compose up -d mongodb
+
+═══════════════════════════════════════════════════════════════════
+  MODIFIER LE CSS
+═══════════════════════════════════════════════════════════════════
+
+1. Ouvrir : analytics-dashboard/src/main/webapp/dashboard.jsp
+2. Modifier la section <style>
+3. Sauvegarder
+4. Recompiler : mvn clean package -pl analytics-dashboard
+5. Redéployer : docker-compose restart tomcat
+6. Vider cache : Ctrl + F5
+
+═══════════════════════════════════════════════════════════════════
+  STRUCTURE DU PROJET
+═══════════════════════════════════════════════════════════════════
+
+📁 analytics-api/        → API REST (Backend)
+📁 analytics-dashboard/  → Interface Web (Frontend)
+📁 data-generator/       → Générateur de données
+
+📄 GUIDE_COMPLET.md     → DOCUMENTATION COMPLÈTE ⭐
+📄 README.md            → Introduction rapide
+📄 LANCER.bat           → Script de lancement automatique
+
+═══════════════════════════════════════════════════════════════════
+  BESOIN D'AIDE ?
+═══════════════════════════════════════════════════════════════════
+
+🔍 Consultez : GUIDE_COMPLET.md
+
+Il contient :
+  ✅ Explications détaillées
+  ✅ Instructions pas à pas
+  ✅ Solutions aux problèmes
+  ✅ Toutes les commandes
+  ✅ Exemples concrets
+
+═══════════════════════════════════════════════════════════════════
+
+🚀 Bon développement !
+

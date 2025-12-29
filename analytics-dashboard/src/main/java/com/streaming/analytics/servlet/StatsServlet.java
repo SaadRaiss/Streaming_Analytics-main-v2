@@ -24,7 +24,7 @@ public class StatsServlet extends HttpServlet {
         try {
             this.mongoClient = MongoClients.create("mongodb://admin:admin123@mongodb:27017");
             this.database = mongoClient.getDatabase("streaming_analytics");
-            this.eventsCollection = database.getCollection("viewevents");
+            this.eventsCollection = database.getCollection("events");
             this.videosCollection = database.getCollection("videos");
         } catch (Exception e) {
             System.err.println("Erreur de connexion MongoDB: " + e.getMessage());
