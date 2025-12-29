@@ -63,6 +63,41 @@ public class EventProcessorService {
     }
 
     /**
+     * Récupère les statistiques d'une vidéo sous forme de Map
+     */
+    public java.util.Map<String, Object> getVideoStatsMap(String videoId) {
+        return eventRepository.getVideoStats(videoId);
+    }
+
+    /**
+     * Récupère les vues au fil du temps (timeseries)
+     */
+    public java.util.Map<String, Object> getViewsTimeseries() {
+        return eventRepository.getViewsTimeseries();
+    }
+
+    /**
+     * Récupère l'activité des utilisateurs
+     */
+    public java.util.Map<String, Object> getUserActivity() {
+        return eventRepository.getUserActivity();
+    }
+
+    /**
+     * Récupère les statistiques par appareil
+     */
+    public List<Object> getDeviceStats() {
+        return eventRepository.getDeviceStats();
+    }
+
+    /**
+     * Récupère les statistiques par qualité
+     */
+    public List<Object> getQualityStats() {
+        return eventRepository.getQualityStats();
+    }
+
+    /**
      * Génère des recommandations pour un utilisateur
      */
     public List<String> getRecommendations(String userId, int limit) {

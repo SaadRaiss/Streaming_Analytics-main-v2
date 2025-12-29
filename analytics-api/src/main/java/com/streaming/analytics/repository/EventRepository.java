@@ -181,4 +181,167 @@ public class EventRepository {
 
         return stats;
     }
+
+    /**
+     * Récupère les statistiques pour une vidéo spécifique
+     */
+    public java.util.Map<String, Object> getVideoStats(String videoId) {
+        java.util.Map<String, Object> stats = new java.util.HashMap<>();
+
+        try {
+            List<Document> pipeline = List.of(
+                new Document("$match", new Document("videoId", videoId)),
+                new Document("$group", new Document("_id", "$videoId")
+                    .append("totalViews", new Document("$sum", 1))
+                    .append("totalDuration", new Document("$sum", "$duration"))
+                    .append("uniqueUsers", new Document("$addToSet", "$userId"))
+                    .append("avgDuration", new Document("$avg", "$duration"))),
+                new Document("$project", new Document("videoId", "$_id")
+                    .append("totalViews", 1)
+                    .append("totalDuration", 1)
+                    .append("uniqueUsers", new Document("$size", "$uniqueUsers"))
+                    .append("avgDuration", new Document("$round", List.of("$avgDuration", 2)))
+                    .append("_id", 0))
+            );
+
+            Document result = collection.aggregate(pipeline).first();
+            if (result != null) {
+                stats.put("videoId", result.get("videoId"));
+                stats.put("totalViews", result.get("totalViews"));
+                stats.put("totalDuration", result.get("totalDuration"));
+                stats.put("uniqueUsers", result.get("uniqueUsers"));
+                stats.put("avgDuration", result.get("avgDuration"));
+            } else {
+                stats.put("error", "No data found for video: " + videoId);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            stats.put("error", e.getMessage());
+        }
+
+        return stats;
+    }
+
+    /**
+     * Récupère les vues au fil du temps (timeseries)
+     */
+    public java.util.Map<String, Object> getViewsTimeseries() {
+        java.util.Map<String, Object> result = new java.util.HashMap<>();
+        List<Object> timeseries = new ArrayList<>();
+
+        try {
+            // Group by date (extracting date from timestamp)
+            List<Document> pipeline = List.of(
+                new Document("$project", new Document()
+                    .append("date", new Document("$substr", List.of("$timestamp", 0, 10)))
+                    .append("hour", new Document("$substr", List.of("$timestamp", 11, 2)))),
+                new Document("$group", new Document("_id", "$date")
+                    .append("views", new Document("$sum", 1))),
+                new Document("$sort", new Document("_id", 1)),
+                new Document("$limit", 30) // Last 30 days
+            );
+
+            for (Document doc : collection.aggregate(pipeline)) {
+                timeseries.add(doc);
+            }
+
+            result.put("timeseries", timeseries);
+            result.put("count", timeseries.size());
+        } catch (Exception e) {
+            e.printStackTrace();
+            result.put("error", e.getMessage());
+        }
+
+        return result;
+    }
+
+    /**
+     * Récupère l'activité des utilisateurs
+     */
+    public java.util.Map<String, Object> getUserActivity() {
+        java.util.Map<String, Object> result = new java.util.HashMap<>();
+
+        try {
+            // Get top active users
+            List<Document> pipeline = List.of(
+                new Document("$group", new Document("_id", "$userId")
+                    .append("totalViews", new Document("$sum", 1))
+                    .append("totalDuration", new Document("$sum", "$duration"))),
+                new Document("$sort", new Document("totalViews", -1)),
+                new Document("$limit", 10),
+                new Document("$project", new Document("userId", "$_id")
+                    .append("totalViews", 1)
+                    .append("totalDuration", 1)
+                    .append("_id", 0))
+            );
+
+            List<Object> topUsers = new ArrayList<>();
+            for (Document doc : collection.aggregate(pipeline)) {
+                topUsers.add(doc);
+            }
+
+            result.put("topUsers", topUsers);
+        } catch (Exception e) {
+            e.printStackTrace();
+            result.put("error", e.getMessage());
+        }
+
+        return result;
+    }
+
+    /**
+     * Récupère les statistiques par appareil
+     */
+    public List<Object> getDeviceStats() {
+        List<Object> results = new ArrayList<>();
+
+        try {
+            List<Document> pipeline = List.of(
+                new Document("$group", new Document("_id", "$deviceType")
+                    .append("count", new Document("$sum", 1))
+                    .append("avgDuration", new Document("$avg", "$duration"))),
+                new Document("$project", new Document("device", "$_id")
+                    .append("count", 1)
+                    .append("avgDuration", new Document("$round", List.of("$avgDuration", 2)))
+                    .append("_id", 0)),
+                new Document("$sort", new Document("count", -1))
+            );
+
+            for (Document doc : collection.aggregate(pipeline)) {
+                results.add(doc);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return results;
+    }
+
+    /**
+     * Récupère les statistiques par qualité
+     */
+    public List<Object> getQualityStats() {
+        List<Object> results = new ArrayList<>();
+
+        try {
+            List<Document> pipeline = List.of(
+                new Document("$group", new Document("_id", "$quality")
+                    .append("count", new Document("$sum", 1))
+                    .append("avgDuration", new Document("$avg", "$duration"))),
+                new Document("$project", new Document("quality", "$_id")
+                    .append("count", 1)
+                    .append("avgDuration", new Document("$round", List.of("$avgDuration", 2)))
+                    .append("_id", 0)),
+                new Document("$sort", new Document("count", -1))
+            );
+
+            for (Document doc : collection.aggregate(pipeline)) {
+                results.add(doc);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return results;
+    }
 }

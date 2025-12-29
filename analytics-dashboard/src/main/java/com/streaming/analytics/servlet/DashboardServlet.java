@@ -177,6 +177,7 @@ public class DashboardServlet extends HttpServlet {
 
         out.println("   <div style='margin:40px 0;'>");
         out.println("     <a href='stats' class='cyber-button'>VIEW STATISTICS</a>");
+        out.println("     <a href='stats-viz' class='cyber-button'>📊 ADVANCED VISUALIZATION</a>");
         out.println("     <a href='/analytics-dashboard/' class='cyber-button'>HOME</a>");
         out.println("   </div>");
 

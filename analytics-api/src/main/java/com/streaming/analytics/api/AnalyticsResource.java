@@ -270,17 +270,32 @@ public class AnalyticsResource {
     /**
      * ENDPOINT 4 : Statistiques pour une vidéo spécifique
      * GET /api/v1/analytics/videos/{videoId}/stats
-     * 
-     * À COMPLÉTER PAR LES ÉTUDIANTS
      */
     @GET
     @Path("/videos/{videoId}/stats")
     public Response getVideoStats(@PathParam("videoId") String videoId) {
-        // TODO: Récupérer les stats pour cette vidéo
-        
-        return Response.status(Response.Status.NOT_IMPLEMENTED)
-            .entity("{\"error\":\"À implémenter\"}")
-            .build();
+        try {
+            if (videoId == null || videoId.trim().isEmpty()) {
+                return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("{\"error\":\"videoId parameter is required\"}")
+                    .build();
+            }
+
+            java.util.Map<String, Object> videoStats = eventProcessor.getVideoStatsMap(videoId);
+
+            if (videoStats == null || videoStats.isEmpty()) {
+                return Response.status(Response.Status.NOT_FOUND)
+                    .entity("{\"error\":\"No statistics found for video: " + videoId + "\"}")
+                    .build();
+            }
+
+            return Response.ok(videoStats).build();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                .entity("{\"error\":\"" + e.getMessage() + "\"}")
+                .build();
+        }
     }
     
     /**
@@ -319,6 +334,78 @@ public class AnalyticsResource {
             .build();
     }
     
+    /**
+     * ENDPOINT : Views over time (timeseries data)
+     * GET /api/v1/analytics/views/timeseries
+     */
+    @GET
+    @Path("/views/timeseries")
+    public Response getViewsTimeseries() {
+        try {
+            java.util.Map<String, Object> timeseries = eventProcessor.getViewsTimeseries();
+            return Response.ok(timeseries).build();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                .entity("{\"error\":\"" + e.getMessage() + "\"}")
+                .build();
+        }
+    }
+
+    /**
+     * ENDPOINT : User activity distribution
+     * GET /api/v1/analytics/users/activity
+     */
+    @GET
+    @Path("/users/activity")
+    public Response getUserActivity() {
+        try {
+            java.util.Map<String, Object> activity = eventProcessor.getUserActivity();
+            return Response.ok(activity).build();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                .entity("{\"error\":\"" + e.getMessage() + "\"}")
+                .build();
+        }
+    }
+
+    /**
+     * ENDPOINT : Device distribution statistics
+     * GET /api/v1/analytics/devices/stats
+     */
+    @GET
+    @Path("/devices/stats")
+    public Response getDeviceStats() {
+        try {
+            List<Object> deviceStats = eventProcessor.getDeviceStats();
+            return Response.ok(deviceStats).build();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                .entity("{\"error\":\"" + e.getMessage() + "\"}")
+                .build();
+        }
+    }
+
+    /**
+     * ENDPOINT : Quality distribution statistics
+     * GET /api/v1/analytics/quality/stats
+     */
+    @GET
+    @Path("/quality/stats")
+    public Response getQualityStats() {
+        try {
+            List<Object> qualityStats = eventProcessor.getQualityStats();
+            return Response.ok(qualityStats).build();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                .entity("{\"error\":\"" + e.getMessage() + "\"}")
+                .build();
+        }
+    }
+
     /**
      * BONUS : Streaming temps réel avec Server-Sent Events
      * GET /api/v1/analytics/realtime/stream

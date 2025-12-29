@@ -447,6 +447,7 @@
 
         <div>
             <a href="dashboard" class="modern-button">⚡ ENTER DASHBOARD ⚡</a>
+            <a href="stats-viz" class="modern-button" style="background: var(--accent-gradient); margin-left: 15px;">📊 VIEW CHARTS</a>
         </div>
 
         <div class="modern-footer">

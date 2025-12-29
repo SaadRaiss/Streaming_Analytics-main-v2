@@ -123,6 +123,7 @@ public class StatsServlet extends HttpServlet {
         out.println("<div class='navigation'>");
         out.println("<div class='nav-buttons'>");
         out.println("<a href='dashboard' class='modern-button'>📊 Dashboard</a>");
+        out.println("<a href='stats-viz' class='modern-button' style='background: var(--accent-gradient);'>📈 Advanced Charts</a>");
         out.println("<a href='/analytics-api/api/v1/analytics/health' class='modern-button' target='_blank'>🔍 API Health</a>");
         out.println("</div>");
         out.println("</div>");
